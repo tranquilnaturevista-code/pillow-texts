@@ -81,6 +81,15 @@ def main():
     if any((ord(ch) < 32 and ch != "\t") or ord(ch) == 127 for ch in text):
         print("gate failure: entry contains control characters", file=sys.stderr)
         sys.exit(1)
+    # Revision: a midnight text should read cleanly as one typed line,
+    # so reject tabs and doubled spaces that would look like a paste
+    # artifact and could trip a strict one-line text gate.
+    if "\t" in text or "  " in text:
+        print(
+            "gate failure: entry must use single spaces only",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
